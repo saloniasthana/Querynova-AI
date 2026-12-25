@@ -15,12 +15,13 @@ def clean_sql(raw: str) -> str:
 def generate_sql(
     question: str,
     schema: str,
+    join_hints: str | None = None,
     previous_sql: str | None = None,
     error: str | None = None,
     error_kind: str = "Database",
 ) -> str:
     messages = [
-        {"role": "system", "content": build_system_prompt(schema)},
+        {"role": "system", "content": build_system_prompt(schema, join_hints)},
         {"role": "user", "content": question},
     ]
     # Self-correction: show the model its own failed SQL and the exact error

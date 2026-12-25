@@ -1,0 +1,158 @@
+# Plain-English descriptions of the olist schema.
+# Used to build the FAISS index for schema retrieval (app/retrieval/build_index.py).
+# Each description, column and example question is embedded as its own vector (multi-vector).
+# `keywords` drive the lexical half of hybrid retrieval (matched as word prefixes).
+
+tables:
+  customers:
+    keywords: [customer, buyer, shopper, client, people, person, repeat]
+    description: >
+      Customers and where they live. One row per order-customer (customer_id);
+      customer_unique_id identifies the real person across repeat purchases.
+      Use for customer counts, repeat customers and customer location (city, state).
+    columns:
+      customer_id: per-order customer key, joins to orders.customer_id
+      customer_unique_id: unique real person; count this for number of customers
+      customer_zip_code_prefix: first 5 digits of the customer zip code
+      customer_city: customer city name
+      customer_state: Brazilian state code of the customer, e.g. SP, RJ, MG
+    examples:
+      - Which state has the most customers?
+      - How many unique customers made more than one purchase?
+      - Customers by city
+
+  orders:
+    keywords: [order, purchase, bought, deliver, delivery, late, delay, status, cancel, month, year, week, day, date, time, trend, '2016', '2017', '2018']
+    description: >
+      Orders placed on the marketplace. One row per order with its status and the
+      purchase, approval, shipping, delivery and estimated delivery timestamps.
+      Use for order counts, trends over time, order status and delivery time or late deliveries.
+    columns:
+      order_id: unique order key
+      customer_id: joins to customers.customer_id
+      order_status: delivered, shipped, canceled, unavailable, invoiced, processing, created, approved
+      order_purchase_timestamp: when the customer bought; use for monthly or yearly trends
+      order_approved_at: when payment was approved
+      order_delivered_carrier_date: when the order was handed to the logistics carrier
+      order_delivered_customer_date: when the customer actually received the order
+      order_estimated_delivery_date: promised delivery date shown to the customer
+    examples:
+      - How many orders per month?
+      - What percentage of orders were delivered late?
+      - Average delivery time in days
+      - How many orders were canceled?
+
+  order_items:
+    keywords: [revenue, sales, sold, sell, spend, spent, price, freight, shipping, units, item, earn, income, gmv, value]
+    description: >
+      Items inside each order: which product, sold by which seller, at what price and
+      freight (shipping) cost. One row per item. This is the main table for sales,
+      revenue, units sold and freight.
+    columns:
+      order_id: joins to orders.order_id
+      order_item_id: item number within the order (1, 2, 3...)
+      product_id: joins to products.product_id
+      seller_id: joins to sellers.seller_id
+      shipping_limit_date: deadline for the seller to hand the item to the carrier
+      price: item price in Brazilian reais (revenue)
+      freight_value: shipping cost of the item in Brazilian reais
+    examples:
+      - Total revenue
+      - Best selling products by units sold
+      - Average freight cost
+      - Average order value
+
+  products:
+    keywords: [product, category, categories, weight, heavy, size, photo]
+    description: >
+      Product catalog: product category (in Portuguese) and physical attributes such as
+      weight, length, height, width and number of photos. Products are anonymized and have no names.
+      Use for questions about product categories, product size or weight.
+    columns:
+      product_id: unique product key (anonymized hash), joins to order_items.product_id
+      product_category_name: category name in Portuguese; join to product_category_translation for English
+      product_name_lenght: number of characters in the product name (not the name)
+      product_description_lenght: number of characters in the product description
+      product_photos_qty: number of product photos
+      product_weight_g: product weight in grams
+      product_length_cm: product length in centimeters
+      product_height_cm: product height in centimeters
+      product_width_cm: product width in centimeters
+    examples:
+      - Revenue by product category
+      - Heaviest product categories
+      - How many products are in each category?
+
+  sellers:
+    keywords: [seller, merchant, vendor]
+    description: >
+      Marketplace sellers (merchants) and their location (city, state). Sellers are anonymized.
+      Use for seller performance, number of sellers and where sellers are located.
+    columns:
+      seller_id: unique seller key, joins to order_items.seller_id
+      seller_zip_code_prefix: first 5 digits of the seller zip code
+      seller_city: seller city name
+      seller_state: Brazilian state code of the seller
+    examples:
+      - Top sellers by revenue
+      - How many sellers are in each state?
+
+  order_payments:
+    keywords: [payment, pay, paid, installment, boleto, voucher, credit card, debit card, method]
+    description: >
+      How orders were paid: payment method, number of installments and amount paid.
+      An order can have several payment rows (e.g. voucher + credit card).
+    columns:
+      order_id: joins to orders.order_id
+      payment_sequential: sequence number when an order uses several payment methods
+      payment_type: credit_card, boleto, voucher, debit_card, not_defined
+      payment_installments: number of installments chosen by the customer
+      payment_value: amount paid in Brazilian reais
+    examples:
+      - Most popular payment method
+      - Average number of installments for credit card payments
+      - Total amount paid by boleto
+
+  order_reviews:
+    keywords: [review, rating, rated, score, satisfaction, satisfied, complaint, comment, star]
+    description: >
+      Customer reviews after delivery: satisfaction score from 1 to 5, optional comment
+      title and message in Portuguese, and review timestamps. Use for ratings,
+      customer satisfaction and complaints.
+    columns:
+      review_id: review key
+      order_id: joins to orders.order_id
+      review_score: rating from 1 (worst) to 5 (best)
+      review_comment_title: optional review title in Portuguese
+      review_comment_message: optional review text in Portuguese
+      review_creation_date: when the satisfaction survey was sent
+      review_answer_timestamp: when the customer answered the survey
+    examples:
+      - Average review score
+      - Which categories get the worst ratings?
+      - Does late delivery lower the review score?
+
+  product_category_translation:
+    keywords: [english, translation]
+    description: >
+      Translation of product category names from Portuguese to English.
+      Use whenever product categories are shown to the user.
+    columns:
+      product_category_name: Portuguese category name, joins to products.product_category_name
+      product_category_name_english: English category name
+    examples:
+      - Category names in English
+
+# How tables join (logical keys - not enforced as foreign keys in the database).
+relationships:
+  - [orders, customers, "orders.customer_id = customers.customer_id"]
+  - [order_items, orders, "order_items.order_id = orders.order_id"]
+  - [order_items, products, "order_items.product_id = products.product_id"]
+  - [order_items, sellers, "order_items.seller_id = sellers.seller_id"]
+  - [order_payments, orders, "order_payments.order_id = orders.order_id"]
+  - [order_reviews, orders, "order_reviews.order_id = orders.order_id"]
+  - [products, product_category_translation, "products.product_category_name = product_category_translation.product_category_name"]
+
+# When the first table is selected, always add the second (readable category names).
+always_with:
+  products: [product_category_translation]

@@ -8,6 +8,7 @@ def generate(state: AgentState) -> AgentState:
     sql = generate_sql(
         question=state["question"],
         schema=state["schema"],
+        join_hints=state.get("join_hints"),
         previous_sql=state.get("sql") if retrying else None,
         error=state.get("error") if retrying else None,
         error_kind=state.get("error_kind", "database"),

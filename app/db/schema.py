@@ -32,12 +32,13 @@ def get_table_names() -> set[str]:
     return set(get_schema())
 
 
-def get_schema_text() -> str:
-    """Compact text for the prompt, e.g.
+def get_schema_text(tables: list[str] | None = None) -> str:
+    """Compact text for the prompt (all tables, or only `tables`), e.g.
 
     olist.orders(order_id text, order_status text, order_purchase_timestamp timestamp, ...)
     """
     return "\n".join(
         f"{config.DB_SCHEMA}.{table}({', '.join(f'{c} {t}' for c, t in cols)})"
         for table, cols in get_schema().items()
+        if tables is None or table in tables
     )

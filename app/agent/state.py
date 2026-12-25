@@ -4,7 +4,11 @@ from typing import Any, TypedDict
 
 class AgentState(TypedDict, total=False):
     question: str        # user's question (input)
+    use_retrieval: bool  # input flag: True = only relevant tables (default), False = full schema
+    explain: bool        # input flag: False = skip the natural-language answer (evals)
+    tables: list[str]    # tables chosen by retrieval ([] = full schema)
     schema: str          # schema text given to the LLM
+    join_hints: str | None  # join conditions for the chosen tables (None = all)
     sql: str             # latest generated SQL
     error: str | None    # latest validation or database error (None = ok)
     error_kind: str      # "validation" | "database"

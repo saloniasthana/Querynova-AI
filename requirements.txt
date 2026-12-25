@@ -6,3 +6,6 @@ groq
 langgraph
 sqlglot
 pytest
+faiss-cpu
+fastembed
+pyyaml

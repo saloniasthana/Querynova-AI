@@ -1,0 +1,9 @@
+{
+  "date": "2026-12-25T12:04:12",
+  "questions": 15,
+  "retrieval": {
+    "recall": 1.0,
+    "avg_tables": 2.066666666666667,
+    "total_tables": 8
+  }
+}

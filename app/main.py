@@ -17,6 +17,7 @@ pd.set_option("display.max_columns", 20)
 def show(question: str) -> None:
     print(f"\nQuestion: {question}")
     state = ask(question)
+    print(f"Tables used: {', '.join(state.get('tables') or ['(full schema)'])}")
 
     history = state.get("history", [])
     for i, step in enumerate(history, start=1):

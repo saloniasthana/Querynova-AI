@@ -7,6 +7,8 @@ MAX_ROWS_IN_PROMPT = 30
 
 
 def answer(state: AgentState) -> AgentState:
+    if not state.get("explain", True):          # evals only need the SQL result
+        return {"answer": ""}
     df = state["result"]
     if list(df.columns) == ["error"] and len(df) == 1 and df.iloc[0, 0] == "UNANSWERABLE":
         return {"answer": "This question can't be answered from the Olist data."}

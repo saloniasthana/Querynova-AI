@@ -61,6 +61,7 @@ def build_graph():
 agent = build_graph()
 
 
-def ask(question: str) -> AgentState:
+def ask(question: str, use_retrieval: bool = True, explain: bool = True) -> AgentState:
     """Run the full agent for one question and return the final state."""
-    return agent.invoke({"question": question})
+    return agent.invoke({"question": question, "use_retrieval": use_retrieval,
+                         "explain": explain})

@@ -44,6 +44,9 @@ Database schema:
 
 How tables join:
 {join_hints}
+(Only the tables relevant to this question are listed. If one is truly missing, you may use
+any other table of the olist schema: customers, orders, order_items, products, sellers,
+order_payments, order_reviews, product_category_translation.)
 
 Business notes:
 {business_notes}"""
@@ -77,7 +80,9 @@ Ids are anonymized hash codes: describe items by their category / city / state a
 the first 8 characters of an id, e.g. "a seller from Campinas, SP (id 4869f7a5...)"."""
 
 
-def build_system_prompt(schema: str) -> str:
+def build_system_prompt(schema: str, join_hints: str | None = None) -> str:
     return SYSTEM_PROMPT.format(
-        schema=schema, join_hints=JOIN_HINTS, business_notes=BUSINESS_NOTES
+        schema=schema,
+        join_hints=join_hints if join_hints is not None else JOIN_HINTS,
+        business_notes=BUSINESS_NOTES,
     )
