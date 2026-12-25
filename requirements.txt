@@ -1,0 +1,8 @@
+pandas
+sqlalchemy
+psycopg[binary]
+python-dotenv
+groq
+langgraph
+sqlglot
+pytest
