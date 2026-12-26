@@ -24,7 +24,9 @@ GENERIC_WORDS = {"general", "interest", "stuff", "place", "market", "supplies",
 
 def category_values() -> list[str]:
     """Real English category names, e.g. ["furniture_decor", "toys", ...]."""
-    from app.db.connection import run_query   # imported here: building needs the DB, retrieval doesn't
+    from app.db.connection import (
+        run_query,  # imported here: building needs the DB, retrieval doesn't
+    )
 
     try:
         df = run_query("SELECT DISTINCT product_category_name_english AS c "

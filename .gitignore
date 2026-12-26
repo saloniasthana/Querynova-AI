@@ -20,3 +20,6 @@ vectorstore/
 
 # IDE
 .vscode/
+
+# Linting
+.ruff_cache/

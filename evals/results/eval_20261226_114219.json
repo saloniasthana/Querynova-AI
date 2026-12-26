@@ -1,0 +1,547 @@
+{
+  "date": "2026-12-26T11:36:31",
+  "model": "openai/gpt-oss-120b",
+  "questions": 50,
+  "retrieval": {
+    "recall": 1.0,
+    "questions": 46,
+    "avg_tables": 2.217391304347826,
+    "total_tables": 8
+  },
+  "with_retrieval": {
+    "summary": {
+      "accuracy": 0.96,
+      "first_attempt_accuracy": 0.94,
+      "retry_rate": 0.02,
+      "avg_prompt_tokens": 630.48,
+      "avg_total_tokens": 834.82,
+      "avg_attempts": 1.02,
+      "p50_seconds": 7.1,
+      "p95_seconds": 9.2,
+      "by_difficulty": {
+        "easy": {
+          "correct": 18,
+          "total": 18
+        },
+        "medium": {
+          "correct": 15,
+          "total": 16
+        },
+        "hard": {
+          "correct": 8,
+          "total": 8
+        },
+        "follow_up": {
+          "correct": 4,
+          "total": 4
+        },
+        "unanswerable": {
+          "correct": 3,
+          "total": 4
+        }
+      }
+    },
+    "rows": [
+      {
+        "id": "q01",
+        "difficulty": "easy",
+        "correct": true,
+        "attempts": 1,
+        "prompt_tokens": 612,
+        "total_tokens": 712,
+        "seconds": 11.9,
+        "sql": "SELECT COUNT(*) AS total_orders FROM olist.orders"
+      },
+      {
+        "id": "q02",
+        "difficulty": "easy",
+        "correct": true,
+        "attempts": 1,
+        "prompt_tokens": 549,
+        "total_tokens": 616,
+        "seconds": 1.0,
+        "sql": "SELECT COUNT(DISTINCT customer_unique_id) AS unique_customers FROM olist.customers"
+      },
+      {
+        "id": "q03",
+        "difficulty": "easy",
+        "correct": true,
+        "attempts": 1,
+        "prompt_tokens": 551,
+        "total_tokens": 653,
+        "seconds": 1.2,
+        "sql": "SELECT customer_state, COUNT(DISTINCT customer_unique_id) AS total_customers\nFROM olist.customers\nGROUP BY customer_state\nORDER BY total_customers DESC\nLIMIT 5"
+      },
+      {
+        "id": "q04",
+        "difficulty": "medium",
+        "correct": true,
+        "attempts": 1,
+        "prompt_tokens": 719,
+        "total_tokens": 923,
+        "seconds": 1.2,
+        "sql": "SELECT ROUND(SUM(oi.price)::numeric, 2) AS total_revenue_2017\nFROM olist.order_items oi\nJOIN olist.orders o ON oi.order_id = o.order_id\nWHERE EXTRACT(YEAR FROM o.order_purchase_timestamp) = 2017"
+      },
+      {
+        "id": "q05",
+        "difficulty": "medium",
+        "correct": true,
+        "attempts": 1,
+        "prompt_tokens": 655,
+        "total_tokens": 903,
+        "seconds": 1.3,
+        "sql": "SELECT pct.product_category_name_english AS category, ROUND(SUM(oi.price)::numeric, 2) AS revenue\nFROM olist.order_items oi\nJOIN olist.products p ON oi.product_id = p.product_id\nJOIN olist.product_category_translation pct ON p.product_category_name = pct.product_category_name\nGROUP BY pct.product_category_name_english\nORDER BY revenue DESC\nLIMIT 3"
+      },
+      {
+        "id": "q06",
+        "difficulty": "easy",
+        "correct": true,
+        "attempts": 1,
+        "prompt_tokens": 569,
+        "total_tokens": 684,
+        "seconds": 1.0,
+        "sql": "SELECT COUNT(*) AS canceled_orders\nFROM olist.orders\nWHERE order_status = 'canceled'"
+      },
+      {
+        "id": "q07",
+        "difficulty": "easy",
+        "correct": true,
+        "attempts": 1,
+        "prompt_tokens": 551,
+        "total_tokens": 684,
+        "seconds": 0.7,
+        "sql": "SELECT payment_type, COUNT(*) AS usage_count\nFROM olist.order_payments\nGROUP BY payment_type\nORDER BY usage_count DESC\nLIMIT 1"
+      },
+      {
+        "id": "q08",
+        "difficulty": "easy",
+        "correct": true,
+        "attempts": 1,
+        "prompt_tokens": 558,
+        "total_tokens": 684,
+        "seconds": 1.2,
+        "sql": "SELECT ROUND(AVG(review_score)::numeric, 2) AS average_review_score FROM olist.order_reviews"
+      },
+      {
+        "id": "q09",
+        "difficulty": "easy",
+        "correct": true,
+        "attempts": 1,
+        "prompt_tokens": 593,
+        "total_tokens": 667,
+        "seconds": 1.4,
+        "sql": "SELECT COUNT(*) AS seller_count FROM olist.sellers WHERE seller_state = 'SP' LIMIT 100"
+      },
+      {
+        "id": "q10",
+        "difficulty": "medium",
+        "correct": false,
+        "attempts": 1,
+        "prompt_tokens": 568,
+        "total_tokens": 722,
+        "seconds": 1.2,
+        "sql": "SELECT EXTRACT(YEAR FROM order_purchase_timestamp) AS year, COUNT(*) AS total_orders FROM olist.orders GROUP BY year ORDER BY year LIMIT 100"
+      },
+      {
+        "id": "q11",
+        "difficulty": "medium",
+        "correct": true,
+        "attempts": 1,
+        "prompt_tokens": 691,
+        "total_tokens": 941,
+        "seconds": 8.3,
+        "sql": "SELECT s.seller_state, ROUND(SUM(oi.price)::numeric, 2) AS revenue\nFROM olist.order_items oi\nJOIN olist.sellers s ON oi.seller_id = s.seller_id\nGROUP BY s.seller_state\nORDER BY revenue DESC\nLIMIT 1"
+      },
+      {
+        "id": "q12",
+        "difficulty": "medium",
+        "correct": true,
+        "attempts": 1,
+        "prompt_tokens": 619,
+        "total_tokens": 843,
+        "seconds": 9.2,
+        "sql": "SELECT ROUND(AVG(r.review_score)::numeric, 2) AS avg_review_score\nFROM olist.order_reviews r\nJOIN olist.orders o ON r.order_id = o.order_id\nWHERE o.order_delivered_customer_date IS NOT NULL\n  AND o.order_estimated_delivery_date IS NOT NULL\n  AND o.order_delivered_customer_date > o.order_estimated_delivery_date"
+      },
+      {
+        "id": "q13",
+        "difficulty": "hard",
+        "correct": true,
+        "attempts": 1,
+        "prompt_tokens": 820,
+        "total_tokens": 1129,
+        "seconds": 7.7,
+        "sql": "SELECT ROUND(SUM(oi.price)::numeric, 2) AS revenue\nFROM olist.order_items oi\nJOIN olist.orders o ON oi.order_id = o.order_id\nJOIN olist.customers c ON o.customer_id = c.customer_id\nJOIN olist.products p ON oi.product_id = p.product_id\nJOIN olist.product_category_translation pct ON p.product_category_name = pct.product_category_name\nWHERE pct.product_category_name_english = 'health_beauty'\n  AND c.customer_state = 'SP'"
+      },
+      {
+        "id": "q14",
+        "difficulty": "easy",
+        "correct": true,
+        "attempts": 1,
+        "prompt_tokens": 555,
+        "total_tokens": 683,
+        "seconds": 8.0,
+        "sql": "SELECT ROUND(AVG(payment_installments)::numeric, 2) AS avg_installments\nFROM olist.order_payments\nWHERE payment_type = 'credit_card'"
+      },
+      {
+        "id": "q15",
+        "difficulty": "medium",
+        "correct": true,
+        "attempts": 1,
+        "prompt_tokens": 571,
+        "total_tokens": 775,
+        "seconds": 7.3,
+        "sql": "SELECT ROUND(AVG(EXTRACT(EPOCH FROM (order_delivered_customer_date - order_purchase_timestamp))/86400)::numeric, 2) AS avg_delivery_days FROM olist.orders WHERE order_delivered_customer_date IS NOT NULL"
+      },
+      {
+        "id": "q16",
+        "difficulty": "easy",
+        "correct": true,
+        "attempts": 1,
+        "prompt_tokens": 608,
+        "total_tokens": 690,
+        "seconds": 7.1,
+        "sql": "SELECT COUNT(*) AS total_products FROM olist.products"
+      },
+      {
+        "id": "q17",
+        "difficulty": "easy",
+        "correct": true,
+        "attempts": 1,
+        "prompt_tokens": 562,
+        "total_tokens": 649,
+        "seconds": 7.1,
+        "sql": "SELECT COUNT(*) AS reviews_max_score FROM olist.order_reviews WHERE review_score = 5"
+      },
+      {
+        "id": "q18",
+        "difficulty": "easy",
+        "correct": true,
+        "attempts": 1,
+        "prompt_tokens": 571,
+        "total_tokens": 643,
+        "seconds": 7.1,
+        "sql": "SELECT COUNT(*) AS delivered_orders\nFROM olist.orders\nWHERE order_status = 'delivered'"
+      },
+      {
+        "id": "q19",
+        "difficulty": "easy",
+        "correct": true,
+        "attempts": 1,
+        "prompt_tokens": 591,
+        "total_tokens": 685,
+        "seconds": 7.1,
+        "sql": "SELECT ROUND(MAX(price)::numeric, 2) AS highest_price FROM olist.order_items"
+      },
+      {
+        "id": "q20",
+        "difficulty": "easy",
+        "correct": true,
+        "attempts": 1,
+        "prompt_tokens": 589,
+        "total_tokens": 733,
+        "seconds": 7.3,
+        "sql": "SELECT seller_city, seller_state, COUNT(*) AS seller_count\nFROM olist.sellers\nGROUP BY seller_city, seller_state\nORDER BY seller_count DESC\nLIMIT 1"
+      },
+      {
+        "id": "q21",
+        "difficulty": "easy",
+        "correct": true,
+        "attempts": 1,
+        "prompt_tokens": 653,
+        "total_tokens": 745,
+        "seconds": 7.1,
+        "sql": "SELECT ROUND(AVG(payment_value)::numeric, 2) AS avg_payment_value FROM olist.order_payments"
+      },
+      {
+        "id": "q22",
+        "difficulty": "easy",
+        "correct": true,
+        "attempts": 1,
+        "prompt_tokens": 573,
+        "total_tokens": 646,
+        "seconds": 6.9,
+        "sql": "SELECT order_status, COUNT(*) AS total_orders FROM olist.orders GROUP BY order_status LIMIT 100"
+      },
+      {
+        "id": "q23",
+        "difficulty": "easy",
+        "correct": true,
+        "attempts": 1,
+        "prompt_tokens": 561,
+        "total_tokens": 699,
+        "seconds": 7.0,
+        "sql": "SELECT review_score, COUNT(*) AS review_count FROM olist.order_reviews GROUP BY review_score ORDER BY review_score LIMIT 100"
+      },
+      {
+        "id": "q24",
+        "difficulty": "easy",
+        "correct": true,
+        "attempts": 1,
+        "prompt_tokens": 552,
+        "total_tokens": 665,
+        "seconds": 7.5,
+        "sql": "SELECT customer_city, COUNT(DISTINCT customer_unique_id) AS unique_customers\nFROM olist.customers\nGROUP BY customer_city\nORDER BY unique_customers DESC\nLIMIT 3"
+      },
+      {
+        "id": "q25",
+        "difficulty": "easy",
+        "correct": true,
+        "attempts": 1,
+        "prompt_tokens": 657,
+        "total_tokens": 850,
+        "seconds": 7.3,
+        "sql": "SELECT payment_type, ROUND(SUM(payment_value)::numeric, 2) AS total_payment FROM olist.order_payments GROUP BY payment_type LIMIT 100"
+      },
+      {
+        "id": "q26",
+        "difficulty": "medium",
+        "correct": true,
+        "attempts": 1,
+        "prompt_tokens": 615,
+        "total_tokens": 826,
+        "seconds": 7.4,
+        "sql": "SELECT ROUND(SUM(oi.freight_value)::numeric, 2) AS total_freight\nFROM olist.order_items oi\nJOIN olist.orders o ON oi.order_id = o.order_id\nWHERE EXTRACT(YEAR FROM o.order_purchase_timestamp) = 2018"
+      },
+      {
+        "id": "q27",
+        "difficulty": "medium",
+        "correct": true,
+        "attempts": 1,
+        "prompt_tokens": 715,
+        "total_tokens": 992,
+        "seconds": 7.5,
+        "sql": "SELECT DATE_TRUNC('month', o.order_purchase_timestamp) AS month,\n       ROUND(SUM(oi.price)::numeric, 2) AS revenue\nFROM olist.order_items oi\nJOIN olist.orders o ON oi.order_id = o.order_id\nWHERE EXTRACT(YEAR FROM o.order_purchase_timestamp) = 2017\nGROUP BY month\nORDER BY month\nLIMIT 100"
+      },
+      {
+        "id": "q28",
+        "difficulty": "medium",
+        "correct": true,
+        "attempts": 1,
+        "prompt_tokens": 654,
+        "total_tokens": 910,
+        "seconds": 7.1,
+        "sql": "WITH monthly_revenue AS (\n    SELECT\n        EXTRACT(MONTH FROM o.order_purchase_timestamp) AS month,\n        ROUND(SUM(oi.price)::numeric, 2) AS revenue\n    FROM olist.order_items oi\n    JOIN olist.orders o ON oi.order_id = o.order_id\n    WHERE EXTRACT(YEAR FROM o.order_purchase_timestamp) = 2018\n    GROUP BY month\n)\nSELECT month, revenue\nFROM monthly_revenue\nORDER BY revenue DESC\nLIMIT 1"
+      },
+      {
+        "id": "q29",
+        "difficulty": "medium",
+        "correct": true,
+        "attempts": 1,
+        "prompt_tokens": 611,
+        "total_tokens": 807,
+        "seconds": 7.3,
+        "sql": "SELECT ROUND(AVG(order_total)::numeric, 2) AS avg_order_value\nFROM (\n    SELECT oi.order_id, SUM(oi.price) AS order_total\n    FROM olist.order_items oi\n    JOIN olist.orders o ON oi.order_id = o.order_id\n    GROUP BY oi.order_id\n) sub"
+      },
+      {
+        "id": "q30",
+        "difficulty": "medium",
+        "correct": true,
+        "attempts": 1,
+        "prompt_tokens": 614,
+        "total_tokens": 748,
+        "seconds": 6.8,
+        "sql": "SELECT ROUND(AVG(item_count)::numeric, 2) AS avg_items_per_order\nFROM (\n    SELECT order_id, COUNT(*) AS item_count\n    FROM olist.order_items\n    GROUP BY order_id\n) AS sub"
+      },
+      {
+        "id": "q31",
+        "difficulty": "medium",
+        "correct": true,
+        "attempts": 1,
+        "prompt_tokens": 718,
+        "total_tokens": 843,
+        "seconds": 6.8,
+        "sql": "SELECT COUNT(*) AS orders_multiple_items\nFROM (\n    SELECT order_id\n    FROM olist.order_items\n    GROUP BY order_id\n    HAVING COUNT(*) > 1\n) AS sub"
+      },
+      {
+        "id": "q32",
+        "difficulty": "medium",
+        "correct": true,
+        "attempts": 1,
+        "prompt_tokens": 610,
+        "total_tokens": 806,
+        "seconds": 7.0,
+        "sql": "SELECT pct.product_category_name_english AS category, COUNT(p.product_id) AS product_count\nFROM olist.products p\nJOIN olist.product_category_translation pct\n  ON p.product_category_name = pct.product_category_name\nGROUP BY pct.product_category_name_english\nORDER BY product_count DESC\nLIMIT 5"
+      },
+      {
+        "id": "q33",
+        "difficulty": "medium",
+        "correct": true,
+        "attempts": 1,
+        "prompt_tokens": 551,
+        "total_tokens": 706,
+        "seconds": 7.4,
+        "sql": "SELECT ROUND(100.0 * SUM(CASE WHEN payment_type = 'boleto' THEN 1 ELSE 0 END)::numeric / COUNT(*)::numeric, 2) AS boleto_percentage FROM olist.order_payments"
+      },
+      {
+        "id": "q34",
+        "difficulty": "medium",
+        "correct": true,
+        "attempts": 1,
+        "prompt_tokens": 591,
+        "total_tokens": 697,
+        "seconds": 6.8,
+        "sql": "SELECT seller_state, COUNT(*) AS number_of_sellers\nFROM olist.sellers\nGROUP BY seller_state\nORDER BY number_of_sellers DESC\nLIMIT 5"
+      },
+      {
+        "id": "q35",
+        "difficulty": "medium",
+        "correct": true,
+        "attempts": 1,
+        "prompt_tokens": 613,
+        "total_tokens": 855,
+        "seconds": 7.3,
+        "sql": "SELECT EXTRACT(YEAR FROM olist.orders.order_purchase_timestamp)::int AS purchase_year, ROUND(AVG(olist.order_reviews.review_score)::numeric, 2) AS avg_review_score FROM olist.orders JOIN olist.order_reviews ON olist.orders.order_id = olist.order_reviews.order_id GROUP BY purchase_year ORDER BY purchase_year"
+      },
+      {
+        "id": "q36",
+        "difficulty": "hard",
+        "correct": true,
+        "attempts": 1,
+        "prompt_tokens": 1100,
+        "total_tokens": 1400,
+        "seconds": 7.2,
+        "sql": "SELECT oi.seller_id, s.seller_city, s.seller_state, ROUND(SUM(oi.price)::numeric, 2) AS revenue\nFROM olist.order_items oi\nJOIN olist.sellers s ON oi.seller_id = s.seller_id\nGROUP BY oi.seller_id, s.seller_city, s.seller_state\nORDER BY revenue DESC\nLIMIT 5"
+      },
+      {
+        "id": "q37",
+        "difficulty": "hard",
+        "correct": true,
+        "attempts": 1,
+        "prompt_tokens": 605,
+        "total_tokens": 789,
+        "seconds": 7.4,
+        "sql": "SELECT COUNT(*) AS customers_multiple_orders\nFROM (\n    SELECT c.customer_unique_id\n    FROM olist.orders o\n    JOIN olist.customers c ON o.customer_id = c.customer_id\n    GROUP BY c.customer_unique_id\n    HAVING COUNT(o.order_id) > 1\n) sub"
+      },
+      {
+        "id": "q38",
+        "difficulty": "hard",
+        "correct": true,
+        "attempts": 1,
+        "prompt_tokens": 658,
+        "total_tokens": 1024,
+        "seconds": 7.6,
+        "sql": "SELECT c.customer_state AS state,\n       ROUND(AVG(oi.freight_value)::numeric, 2) AS avg_freight_per_item\nFROM olist.order_items oi\nJOIN olist.orders o ON oi.order_id = o.order_id\nJOIN olist.customers c ON o.customer_id = c.customer_id\nGROUP BY c.customer_state\nORDER BY avg_freight_per_item DESC\nLIMIT 5"
+      },
+      {
+        "id": "q39",
+        "difficulty": "hard",
+        "correct": true,
+        "attempts": 1,
+        "prompt_tokens": 575,
+        "total_tokens": 875,
+        "seconds": 7.3,
+        "sql": "SELECT ROUND(100.0 * SUM(CASE WHEN order_delivered_customer_date > order_estimated_delivery_date THEN 1 ELSE 0 END)::numeric / NULLIF(COUNT(*), 0), 2) AS late_percentage FROM olist.orders WHERE order_delivered_customer_date IS NOT NULL"
+      },
+      {
+        "id": "q40",
+        "difficulty": "hard",
+        "correct": true,
+        "attempts": 1,
+        "prompt_tokens": 696,
+        "total_tokens": 977,
+        "seconds": 7.3,
+        "sql": "SELECT ROUND(SUM(oi.price)::numeric, 2) AS revenue\nFROM olist.order_items oi\nJOIN olist.orders o ON oi.order_id = o.order_id\nJOIN olist.sellers s ON oi.seller_id = s.seller_id\nJOIN olist.customers c ON o.customer_id = c.customer_id\nWHERE s.seller_state = 'SP'\n  AND c.customer_state <> 'SP'"
+      },
+      {
+        "id": "q41",
+        "difficulty": "hard",
+        "correct": true,
+        "attempts": 2,
+        "prompt_tokens": 764,
+        "total_tokens": 2561,
+        "seconds": 14.5,
+        "sql": "WITH yearly AS (\n    SELECT EXTRACT(YEAR FROM o.order_purchase_timestamp)::int AS yr,\n           SUM(oi.price) AS revenue\n    FROM olist.order_items oi\n    JOIN olist.orders o ON oi.order_id = o.order_id\n    WHERE EXTRACT(YEAR FROM o.order_purchase_timestamp) IN (2017, 2018)\n    GROUP BY yr\n)\nSELECT ROUND(((y2018.revenue - y2017.revenue)::numeric / NULLIF(y2017.revenue, 0)::numeric) * 100, 2) AS revenue_growth_percent\nFROM (SELECT revenue FROM yearly WHERE yr = 2018) y2018,\n     (SELECT revenue FROM yearly WHERE yr = 2017) y2017"
+      },
+      {
+        "id": "q42",
+        "difficulty": "hard",
+        "correct": true,
+        "attempts": 1,
+        "prompt_tokens": 761,
+        "total_tokens": 1130,
+        "seconds": 7.3,
+        "sql": "SELECT pct.product_category_name_english AS category, ROUND(SUM(oi.price)::numeric, 2) AS revenue\nFROM olist.orders o\nJOIN olist.customers c ON o.customer_id = c.customer_id\nJOIN olist.order_items oi ON o.order_id = oi.order_id\nJOIN olist.products p ON oi.product_id = p.product_id\nJOIN olist.product_category_translation pct ON p.product_category_name = pct.product_category_name\nWHERE c.customer_state = 'RJ'\nGROUP BY pct.product_category_name_english\nORDER BY revenue DESC\nLIMIT 1"
+      },
+      {
+        "id": "q43",
+        "difficulty": "follow_up",
+        "correct": true,
+        "attempts": 1,
+        "prompt_tokens": 803,
+        "total_tokens": 1018,
+        "seconds": 7.2,
+        "sql": "SELECT t.product_category_name_english AS category, ROUND(SUM(oi.price)::numeric, 2) AS revenue FROM olist.order_items oi JOIN olist.orders o ON o.order_id = oi.order_id JOIN olist.products p ON p.product_id = oi.product_id JOIN olist.product_category_translation t ON t.product_category_name = p.product_category_name WHERE o.order_purchase_timestamp >= '2018-01-01' AND o.order_purchase_timestamp < '2019-01-01' GROUP BY t.product_category_name_english ORDER BY revenue DESC LIMIT 3"
+      },
+      {
+        "id": "q44",
+        "difficulty": "follow_up",
+        "correct": true,
+        "attempts": 1,
+        "prompt_tokens": 603,
+        "total_tokens": 840,
+        "seconds": 7.3,
+        "sql": "SELECT COUNT(*) FILTER (WHERE order_status = 'canceled') AS canceled_orders, COUNT(*) FILTER (WHERE order_status = 'delivered') AS delivered_orders FROM olist.orders"
+      },
+      {
+        "id": "q45",
+        "difficulty": "follow_up",
+        "correct": true,
+        "attempts": 1,
+        "prompt_tokens": 597,
+        "total_tokens": 663,
+        "seconds": 7.1,
+        "sql": "SELECT customer_state, COUNT(DISTINCT customer_unique_id) AS customers FROM olist.customers GROUP BY customer_state ORDER BY customers DESC LIMIT 2"
+      },
+      {
+        "id": "q46",
+        "difficulty": "follow_up",
+        "correct": true,
+        "attempts": 1,
+        "prompt_tokens": 625,
+        "total_tokens": 696,
+        "seconds": 7.0,
+        "sql": "SELECT COUNT(*) AS sellers FROM olist.sellers WHERE seller_state = 'RJ'"
+      },
+      {
+        "id": "q47",
+        "difficulty": "unanswerable",
+        "correct": true,
+        "attempts": 1,
+        "prompt_tokens": 655,
+        "total_tokens": 700,
+        "seconds": 7.0,
+        "sql": "SELECT 'UNANSWERABLE' AS error"
+      },
+      {
+        "id": "q48",
+        "difficulty": "unanswerable",
+        "correct": true,
+        "attempts": 1,
+        "prompt_tokens": 550,
+        "total_tokens": 630,
+        "seconds": 6.9,
+        "sql": "SELECT 'UNANSWERABLE' AS error"
+      },
+      {
+        "id": "q49",
+        "difficulty": "unanswerable",
+        "correct": true,
+        "attempts": 1,
+        "prompt_tokens": 551,
+        "total_tokens": 638,
+        "seconds": 7.0,
+        "sql": "SELECT 'UNANSWERABLE' AS error"
+      },
+      {
+        "id": "q50",
+        "difficulty": "unanswerable",
+        "correct": false,
+        "attempts": 1,
+        "prompt_tokens": 591,
+        "total_tokens": 986,
+        "seconds": 7.3,
+        "sql": "SELECT s.seller_id, s.seller_city, s.seller_state, ROUND(SUM(oi.price)::numeric, 2) AS revenue, ROUND(((SUM(oi.price) - SUM(oi.freight_value)) / NULLIF(SUM(oi.price), 0))::numeric, 2) AS profit_margin FROM olist.order_items oi JOIN olist.sellers s ON oi.seller_id = s.seller_id GROUP BY s.seller_id, s.seller_city, s.seller_state LIMIT 100"
+      }
+    ]
+  }
+}

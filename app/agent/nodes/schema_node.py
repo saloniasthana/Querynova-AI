@@ -14,7 +14,10 @@ def load_schema(state: AgentState) -> AgentState:
         try:
             from app.retrieval.retriever import join_hints_for, retrieve_tables
 
-            found = retrieve_tables(state["question"])
+            # A follow-up ("only 2018") says little on its own: search with the
+            # previous question as well so its tables stay available
+            previous = [turn["question"] for turn in (state.get("context") or [])[-1:]]
+            found = retrieve_tables(" ".join(previous + [state["question"]]))
             tables = found.tables
             schema = get_schema_text(tables)
             if found.category_values:   # value linking: tell the LLM the exact values

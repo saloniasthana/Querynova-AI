@@ -17,6 +17,9 @@ GROQ_MODEL = os.getenv("GROQ_MODEL", "")
 # Safety limit: never pull more than this many rows into memory
 MAX_RESULT_ROWS = 1000
 
+# Public demo guard: questions allowed per browser session (0 = unlimited, for local use)
+MAX_QUESTIONS_PER_SESSION = int(os.getenv("MAX_QUESTIONS_PER_SESSION", "0") or 0)
+
 
 def require(name: str, value: str) -> str:
     """Fail early with a clear message if a setting is missing."""

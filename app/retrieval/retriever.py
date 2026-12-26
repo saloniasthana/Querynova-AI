@@ -94,7 +94,7 @@ def dense_scores(question: str) -> list[tuple[str, float]]:
     owners = meta["owners"]
     scores, ids = index.search(embed([question], query=True), index.ntotal)
     best: dict[str, float] = {}
-    for score, i in zip(scores[0], ids[0]):
+    for score, i in zip(scores[0], ids[0], strict=False):
         if i != -1 and owners[i] not in best:
             best[owners[i]] = float(score)   # results are sorted: first hit is the max
     return sorted(best.items(), key=lambda kv: kv[1], reverse=True)

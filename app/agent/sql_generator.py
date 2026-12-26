@@ -19,11 +19,15 @@ def generate_sql(
     previous_sql: str | None = None,
     error: str | None = None,
     error_kind: str = "Database",
+    context: list[dict[str, str]] | None = None,
 ) -> str:
-    messages = [
-        {"role": "system", "content": build_system_prompt(schema, join_hints)},
-        {"role": "user", "content": question},
-    ]
+    messages = [{"role": "system", "content": build_system_prompt(schema, join_hints)}]
+    # Conversation memory: earlier questions and the SQL that answered them, so a
+    # follow-up like "now only for 2018" can modify the previous query
+    for turn in context or []:
+        messages += [{"role": "user", "content": turn["question"]},
+                     {"role": "assistant", "content": turn["sql"]}]
+    messages.append({"role": "user", "content": question})
     # Self-correction: show the model its own failed SQL and the exact error
     if previous_sql and error:
         messages += [

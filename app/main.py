@@ -14,9 +14,9 @@ pd.set_option("display.width", 160)
 pd.set_option("display.max_columns", 20)
 
 
-def show(question: str) -> None:
+def show(question: str, context: list[dict] | None = None) -> dict:
     print(f"\nQuestion: {question}")
-    state = ask(question)
+    state = ask(question, context=context)
     print(f"Tables used: {', '.join(state.get('tables') or ['(full schema)'])}")
 
     history = state.get("history", [])
@@ -32,6 +32,7 @@ def show(question: str) -> None:
         print(df.head(20).to_string(index=False) if not df.empty else "(no rows)")
 
     print(f"\nAnswer: {state.get('answer')}")
+    return state
 
 
 def main() -> None:
@@ -44,12 +45,15 @@ def main() -> None:
         return
 
     print("QueryNova AI - ask a question about the Olist data (type 'exit' to quit)")
+    context: list[dict] = []          # follow-up memory: previous question/SQL pairs
     while True:
         question = input("\n> ").strip()
         if question.lower() in {"exit", "quit", "q"}:
             break
         if question:
-            show(question)
+            state = show(question, context)
+            if state.get("sql") and not state.get("error"):
+                context = (context + [{"question": question, "sql": state["sql"]}])[-2:]
 
 
 if __name__ == "__main__":

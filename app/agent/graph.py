@@ -14,6 +14,8 @@
       |                   |
      END                 END
 """
+from collections.abc import Iterator
+
 from langgraph.graph import END, START, StateGraph
 
 from app.agent.nodes.answer_node import answer, give_up
@@ -24,6 +26,7 @@ from app.agent.nodes.validate_node import validate
 from app.agent.state import AgentState
 
 MAX_ATTEMPTS = 3
+MAX_CONTEXT_TURNS = 2       # follow-up memory: last N question/SQL pairs
 
 
 def route_after_check(next_on_success: str):
@@ -61,7 +64,25 @@ def build_graph():
 agent = build_graph()
 
 
-def ask(question: str, use_retrieval: bool = True, explain: bool = True) -> AgentState:
+def _inputs(question, use_retrieval, explain, context) -> AgentState:
+    return {"question": question, "use_retrieval": use_retrieval, "explain": explain,
+            "context": list(context or [])[-MAX_CONTEXT_TURNS:]}
+
+
+def ask(question: str, use_retrieval: bool = True, explain: bool = True,
+        context: list[dict] | None = None) -> AgentState:
     """Run the full agent for one question and return the final state."""
-    return agent.invoke({"question": question, "use_retrieval": use_retrieval,
-                         "explain": explain})
+    return agent.invoke(_inputs(question, use_retrieval, explain, context))
+
+
+def stream_ask(question: str, use_retrieval: bool = True,
+               context: list[dict] | None = None) -> Iterator[tuple[str, AgentState]]:
+    """Run the agent and yield (node_name, state_so_far) after every node.
+
+    Lets a UI show live progress: "Finding tables... Writing SQL... Running query...".
+    """
+    state: AgentState = _inputs(question, use_retrieval, True, context)
+    for update in agent.stream(state, stream_mode="updates"):
+        for node, changes in update.items():
+            state = {**state, **(changes or {})}
+            yield node, state

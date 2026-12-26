@@ -14,8 +14,11 @@ def answer(state: AgentState) -> AgentState:
         return {"answer": "This question can't be answered from the Olist data."}
 
     shown = df.head(MAX_ROWS_IN_PROMPT)
+    question = state["question"]
+    if state.get("context"):
+        question += f' (follow-up to: "{state["context"][-1]["question"]}")'
     prompt = ANSWER_PROMPT.format(
-        question=state["question"],
+        question=question,
         sql=state["sql"],
         row_count=len(df),
         truncated=f", first {MAX_ROWS_IN_PROMPT} shown" if len(df) > MAX_ROWS_IN_PROMPT else "",

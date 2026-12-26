@@ -1,0 +1,5 @@
+-r requirements.txt
+
+# Testing and linting (not needed to run the app)
+pytest==9.2.0
+ruff==0.17.8

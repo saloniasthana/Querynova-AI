@@ -1,0 +1,11 @@
+{
+  "date": "2026-12-26T11:35:15",
+  "model": "openai/gpt-oss-120b",
+  "questions": 50,
+  "retrieval": {
+    "recall": 1.0,
+    "questions": 46,
+    "avg_tables": 2.217391304347826,
+    "total_tables": 8
+  }
+}
