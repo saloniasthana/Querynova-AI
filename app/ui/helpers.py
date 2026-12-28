@@ -2,6 +2,8 @@
 (importing streamlit_app.py renders the whole page)."""
 import numbers
 
+import pandas as pd
+
 MAX_CONTEXT_TURNS = 2
 MAX_QUESTION_CHARS = 500
 
@@ -20,6 +22,12 @@ def fmt(value) -> str:
     if isinstance(value, numbers.Real):
         return f"{value:,.2f}"
     return str(value)
+
+
+def is_unanswerable(df: pd.DataFrame | None) -> bool:
+    """True for the agent's marker result: SELECT 'UNANSWERABLE' AS error."""
+    return (df is not None and list(df.columns) == ["error"] and len(df) == 1
+            and df.iloc[0, 0] == "UNANSWERABLE")
 
 
 def context_from_history(messages: list[dict]) -> list[dict]:
