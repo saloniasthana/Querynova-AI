@@ -13,7 +13,13 @@ import streamlit as st  # noqa: E402
 from app import config  # noqa: E402
 from app.agent.graph import stream_ask  # noqa: E402
 from app.ui.dashboard import render_dashboard  # noqa: E402
-from app.ui.helpers import check_question, context_from_history, fmt, md  # noqa: E402
+from app.ui.helpers import (  # noqa: E402
+    check_question,
+    context_from_history,
+    fmt,
+    is_unanswerable,
+    md,
+)
 from app.utils.charts import choose_chart, prepare  # noqa: E402
 
 EXAMPLES = [
@@ -24,6 +30,8 @@ EXAMPLES = [
     "Which seller states have the slowest delivery?",
     "How much did customers in RJ spend on furniture?",
 ]
+
+AVATARS = {"user": "👤", "assistant": "📊"}
 
 STEP_LABELS = {
     "load_schema": "Finding the relevant tables",
@@ -50,9 +58,37 @@ def warm_up() -> bool:
 
 
 # ---------------------------------------------------------------- rendering
+def ask_later(question: str) -> None:
+    """Button callback: runs before the page redraws, which then answers the question."""
+    st.session_state.pending = question
+
+
+def example_buttons(examples: list[str], key: str) -> None:
+    """Clickable example questions, two per row (three would cut off long ones)."""
+    for start in range(0, len(examples), 2):
+        for i, col in enumerate(st.columns(2), start=start):
+            if i < len(examples):
+                col.button(examples[i], key=f"{key}_{i}", width="stretch",
+                           on_click=ask_later, args=(examples[i],))
+
+
+def render_welcome() -> None:
+    st.header("What would you like to know?")
+    st.markdown("Ask about orders, revenue, customers, sellers, deliveries or reviews. "
+                "You get a plain-English answer, a chart and the SQL behind it.")
+    example_buttons(EXAMPLES, key="welcome")
+    st.caption("Follow-ups work too, e.g. *now only for 2018*.")
+
+
 def render_result(msg: dict, key: str) -> None:
-    st.markdown(md(msg["content"]))
     df = msg.get("df")
+    if is_unanswerable(df) and not msg.get("error"):
+        st.markdown("I can't answer that from the Olist data. It covers orders, products, "
+                    "payments, deliveries and reviews from 2016 to 2018. Try one of these:")
+        example_buttons(EXAMPLES[:4], key=f"suggest_{key}")
+        return
+
+    st.markdown(md(msg["content"]))
     if df is not None and not msg.get("error"):
         spec = choose_chart(df)
         shown = prepare(df)
@@ -119,8 +155,7 @@ def main() -> None:
                                        "Off: send all 8 tables.")
         st.markdown("**Try asking**")
         for example in EXAMPLES:
-            if st.button(example, width="stretch"):
-                st.session_state.pending = example
+            st.button(example, width="stretch", on_click=ask_later, args=(example,))
         st.divider()
         if st.button("Clear chat", width="stretch"):
             st.session_state.messages = []
@@ -130,6 +165,12 @@ def main() -> None:
             st.caption(f"Questions left this session: {max(limit - st.session_state.asked, 0)}")
         st.caption("Read-only database access · Groq LLM · LangGraph agent")
 
+    # Read the question first: the welcome screen is hidden as soon as one is asked.
+    # (The input box stays pinned to the bottom of the page wherever it is called.)
+    typed = st.chat_input("Ask a question about orders, revenue, reviews, sellers...")
+    pending = st.session_state.pop("pending", None)
+    question = typed or pending
+
     warm_up()
     chat_tab, dash_tab = st.tabs(["💬 Chat", "📈 Dashboard"])
 
@@ -137,18 +178,15 @@ def main() -> None:
         render_dashboard()
 
     with chat_tab:
-        if not st.session_state.messages:
-            st.info("Ask a question below, or pick an example in the sidebar. "
-                    "Follow-ups work too, e.g. *now only for 2018*.")
+        if not st.session_state.messages and not question:
+            render_welcome()
         for i, msg in enumerate(st.session_state.messages):
-            with st.chat_message(msg["role"]):
+            with st.chat_message(msg["role"], avatar=AVATARS[msg["role"]]):
                 if msg["role"] == "user":
                     st.markdown(md(msg["content"]))
                 else:
                     render_result(msg, key=str(i))
 
-    typed = st.chat_input("Ask a question about orders, revenue, reviews, sellers...")
-    question = typed or st.session_state.pop("pending", None)
     if question:
         problem = check_question(question, st.session_state.asked,
                                  config.MAX_QUESTIONS_PER_SESSION)
@@ -159,9 +197,9 @@ def main() -> None:
         context = context_from_history(st.session_state.messages)
         st.session_state.messages.append({"role": "user", "content": question})
         with chat_tab:
-            with st.chat_message("user"):
+            with st.chat_message("user", avatar=AVATARS["user"]):
                 st.markdown(md(question))
-            with st.chat_message("assistant"):
+            with st.chat_message("assistant", avatar=AVATARS["assistant"]):
                 try:
                     reply = run_question(question, use_retrieval, context)
                 except Exception as exc:   # e.g. network or rate-limit errors

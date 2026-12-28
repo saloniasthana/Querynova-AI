@@ -6,3 +6,19 @@ gatherUsageStats = false
 
 [client]
 toolbarMode = "minimal"
+
+# Same blue as the charts (BRAND in app/utils/charts.py). Light and dark are both
+# defined, so the app still follows the visitor's system setting.
+[theme]
+primaryColor = "#257de0"
+baseRadius = "medium"
+
+[theme.light]
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#f1f5fa"
+textColor = "#1b2533"
+
+[theme.dark]
+backgroundColor = "#10161f"
+secondaryBackgroundColor = "#1a2330"
+textColor = "#e6ebf2"
