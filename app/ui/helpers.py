@@ -2,7 +2,9 @@
 (importing streamlit_app.py renders the whole page)."""
 import numbers
 
+import groq
 import pandas as pd
+from sqlalchemy.exc import ArgumentError, OperationalError
 
 MAX_CONTEXT_TURNS = 2
 MAX_QUESTION_CHARS = 500
@@ -22,6 +24,35 @@ def fmt(value) -> str:
     if isinstance(value, numbers.Real):
         return f"{value:,.2f}"
     return str(value)
+
+
+def friendly_error(exc: Exception) -> str:
+    """Say what went wrong and what to do next, without technical details."""
+    if isinstance(exc, RuntimeError) and "is missing in .env" in str(exc):
+        return f"Setup is incomplete: {exc}. Add it, then restart the app."
+    # Groq (the LLM). APITimeoutError is a subclass of APIConnectionError: check it first
+    if isinstance(exc, groq.RateLimitError):
+        return ("The AI service's usage limit has been reached. Wait a minute and try again. "
+                "If it keeps happening, the daily limit may be used up.")
+    if isinstance(exc, (groq.AuthenticationError, groq.PermissionDeniedError)):
+        return "The AI service rejected the API key. Check GROQ_API_KEY in .env."
+    if isinstance(exc, groq.NotFoundError):
+        return "The AI model wasn't found. Check GROQ_MODEL in .env."
+    if isinstance(exc, groq.APITimeoutError):
+        return "The AI service took too long to reply. Please try again."
+    if isinstance(exc, groq.APIConnectionError):
+        return "Couldn't reach the AI service. Check your internet connection and try again."
+    if isinstance(exc, groq.InternalServerError):
+        return "The AI service is having problems right now. Please try again in a few minutes."
+    # Database
+    if isinstance(exc, ArgumentError):
+        return "The database address isn't valid. Check DATABASE_URL in .env."
+    if isinstance(exc, OperationalError):
+        if getattr(exc.orig, "sqlstate", None) == "57014":   # statement timeout
+            return "The database query took too long. Please try again."
+        return ("Couldn't connect to the database. Check your internet connection and "
+                "DATABASE_URL in .env, then try again.")
+    return "Something unexpected went wrong. Please try again."
 
 
 def is_unanswerable(df: pd.DataFrame | None) -> bool:
