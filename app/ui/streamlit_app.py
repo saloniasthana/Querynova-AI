@@ -2,6 +2,7 @@
 
     streamlit run app/ui/streamlit_app.py
 """
+import logging
 import sys
 from pathlib import Path
 
@@ -17,10 +18,13 @@ from app.ui.helpers import (  # noqa: E402
     check_question,
     context_from_history,
     fmt,
+    friendly_error,
     is_unanswerable,
     md,
 )
 from app.utils.charts import choose_chart, prepare  # noqa: E402
+
+log = logging.getLogger("querynova")
 
 EXAMPLES = [
     "Top 5 product categories by revenue",
@@ -58,6 +62,12 @@ def warm_up() -> bool:
 
 
 # ---------------------------------------------------------------- rendering
+def explain_error(exc: Exception) -> str:
+    """Friendly text for the page; the full traceback goes to the terminal."""
+    log.error("QueryNova error", exc_info=exc)
+    return friendly_error(exc)
+
+
 def ask_later(question: str) -> None:
     """Button callback: runs before the page redraws, which then answers the question."""
     st.session_state.pending = question
@@ -171,11 +181,18 @@ def main() -> None:
     pending = st.session_state.pop("pending", None)
     question = typed or pending
 
-    warm_up()
+    try:
+        warm_up()
+    except Exception as exc:   # e.g. the database is unreachable or .env is incomplete
+        st.error(explain_error(exc))
+        return
     chat_tab, dash_tab = st.tabs(["💬 Chat", "📈 Dashboard"])
 
     with dash_tab:
-        render_dashboard()
+        try:
+            render_dashboard()
+        except Exception as exc:   # a dashboard problem must not block the chat
+            st.error(explain_error(exc))
 
     with chat_tab:
         if not st.session_state.messages and not question:
@@ -204,8 +221,7 @@ def main() -> None:
                     reply = run_question(question, use_retrieval, context)
                 except Exception as exc:   # e.g. network or rate-limit errors
                     reply = {"role": "assistant", "error": str(exc),
-                             "content": f"Something went wrong: {exc.__class__.__name__}. "
-                                        "Please try again."}
+                             "content": explain_error(exc)}
                 render_result(reply, key=str(len(st.session_state.messages)))
         st.session_state.messages.append(reply)
 
